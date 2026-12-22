@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tendonlu kol araştırması | vova.engineer</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap header"><a class="logo" href="index.html"><span class="mark">v</span>vova<span class="dot">.</span>engineer</a><a class="contact" href="kol-arge.html">← Ar-Ge günlüğü</a></div></header>
+<main class="wrap research">
+<p class="eyebrow"><span></span> VOVA / ARAŞTIRMA NOTLARI</p>
+<h1>Tendonlu kol çalışması.</h1>
+<p class="intro">İnsan kolunun iskelet ve kas düzeninden esinlenen bir mekanizma için kaynaklar, tasarım kararları ve doğrulama planı.</p>
+<nav class="research-nav" aria-label="Bölümler"><a href="#bulgular">Bulgular</a><a href="#karar">Tasarım kararı</a><a href="#hesap">Örnek hesap</a><a href="#test">Test planı</a></nav>
+<section id="bulgular"><p class="eyebrow"><span></span> 01 / YAYINLAR</p><h2>Araştırma bulguları</h2>
+<ul class="source-list">
+<li><a href="https://arxiv.org/abs/2310.20602">Yang ve arkadaşları · Biyomimetik robot kol ↗</a><p>Motor, tendon ve elastik elemanlar kullanıldı. Yazarlar dambıl deneyinde 36 W tepe güç bildirdi. Bu değer sürekli güç veya VOVA kapasitesi değildir.</p></li>
+<li><a href="https://www.frontiersin.org/journals/neurorobotics/articles/10.3389/fnbot.2022.789210/full">Hocaoğlu ve Patoğlu · Değişken rijitlikli el protezi ↗</a><p>Bowden kabloları ve yaylarla tendonlu bir el prototipi geliştirildi. Uzaktan motor yerleşimi kablo sürtünmesini hesaba katmayı gerektiriyor.</p></li>
+<li><a href="https://www.frontiersin.org/journals/neurorobotics/articles/10.3389/fnbot.2022.789341/full">Hocaoğlu ve Patoğlu · sEMG kontrolü ↗</a><p>Yüzey kas sinyalleriyle hareket ve rijitlik niyetinin kontrolü araştırıldı. Kişiye göre kalibrasyon ve deneysel doğrulama gerekiyor.</p></li>
+<li><a href="https://link.springer.com/article/10.1186/s12984-024-01423-9">Mick ve arkadaşları · Smart ArM ↗</a><p>2024 çalışmasında protezle 5 kg yükün taşındığı bir görev gösterildi. Araştırmacılar batarya süresini günlük kullanım açısından sınırlama olarak belirtti.</p></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8885439/">Pnömatik kaslarla üst uzuv rehabilitasyonu ↗</a><p>Dirsek ve parmak desteğinde yumuşak pnömatik kaslar incelendi. Basınç kaynağı ve kontrol donanımı sistem tasarımının parçasıdır.</p></li>
+<li><a href="https://advanced.onlinelibrary.wiley.com/doi/10.1002/admt.202402056">Şekil hafızalı alaşımlı yumuşak tutucu ↗</a><p>Isıl hareket ve soğutmanın etkisi deneysel olarak incelendi. VOVA için ısı yönetimi ve çevrim süresi ayrıca değerlendirilmelidir.</p></li>
+</ul></section>
+<section id="karar"><p class="eyebrow"><span></span> 02 / TASARIM</p><h2>İlk yaklaşım</h2>
+<div class="research-grid"><article><h3>Taşıyıcı gövde</h3><p>İskelet benzeri taşıyıcı parçalar ve pimli eklemler. Alüminyum ile polimer adayları dayanım ve kütle açısından karşılaştırılacak.</p></article><article><h3>Motor ve tendon</h3><p>Motor çekişi kabloyla eklemde torka dönüştürülecek. Yay ve gerginlik ölçümü sonraki aşamada değerlendirilecek.</p></article><article><h3>Kontrol</h3><p>Açı, kablo gerginliği, akım ve sıcaklık izlenecek. sEMG ayrı bir araştırma konusu olarak ele alınacak.</p></article></div>
+<figure class="research-figure"><img src="dirsek-v12.svg" alt="V12 dirsek mekanizmasının yan plakaları, tendon kolu ve kesit şeması"><figcaption>V12 masaüstü CAD konsepti. Motor ve kablo kılavuzu henüz modellenmedi.</figcaption></figure>
+<p class="research-warning">Bu konseptin insan üzerinde veya kemiğe sabitlenerek kullanımı doğrulanmadı. Görsel bir üretim ya da klinik kullanım onayı değildir.</p></section>
+<section id="hesap"><p class="eyebrow"><span></span> 03 / ÖN HESAP</p><h2>Tendon kuvveti örneği</h2>
+<p>Dirsekten yatay 0,40 m uzakta 2 kg yük varsayılırsa yalnızca yükün torku 2 × 9,81 × 0,40 = 7,85 Nm olur. Etkin moment kolu 0,03 m ise ideal kablo kuvveti 7,85 / 0,03 ≈ 262 N olur.</p>
+<p>Ön kolun ağırlığı, ivme, sürtünme ve güvenlik payı dahil edilmedi. Gerçek moment kolu açıyla değişir. Bu örnek V12'nin yük kapasitesini göstermez.</p></section>
+<section id="test"><p class="eyebrow"><span></span> 04 / DOĞRULAMA</p><h2>Sonraki adımlar</h2>
+<ol><li>Gerçek motor ve redüktör verileriyle tork, hız ve ısıl hesabı güncellemek.</li><li>Kablo güzergâhını, hareket sınırlarını ve çakışmaları CAD üzerinde incelemek.</li><li>Korumalı masaüstü düzeneğinde önce yüksüz hareketi ölçmek.</li><li>Uygun test düzeneğiyle kademeli yük, sıcaklık ve aşınma verisi toplamak.</li></ol>
+</section>
+</main><footer><div class="wrap foot"><span>vova.engineer</span><span>Akın · Biyomedikal mühendisliği</span><a href="mailto:austabas12@icloud.com">E-posta ↗</a></div></footer>
+</body></html>
+
