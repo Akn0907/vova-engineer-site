@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img">
+<title>VOVA modüler mikro eklem konsepti</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#21483b"/><stop offset="1" stop-color="#10251f"/></linearGradient>
+ <linearGradient id="top" x2=".8" y2="1"><stop stop-color="#687c75"/><stop offset=".45" stop-color="#34463f"/><stop offset="1" stop-color="#172720"/></linearGradient>
+ <linearGradient id="side" x2="0" y2="1"><stop stop-color="#354840"/><stop offset="1" stop-color="#101c17"/></linearGradient>
+ <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#d0ddd5"/><stop offset=".5" stop-color="#708b7e"/><stop offset="1" stop-color="#3b5649"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#a4d8b4" stroke-opacity=".09"/></pattern>
+ <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#9ae3b2"/></marker>
+ <style>text{font-family:Segoe UI,Arial,sans-serif;fill:#e6f1e8}.sub{fill:#a9c7b5;font-size:17px}.label{font-size:19px;font-weight:600}.line{fill:none;stroke:#9ae3b2;stroke-width:1.7}.dash{stroke-dasharray:6 7}</style>
+ <g id="tile">
+  <path d="M0 43L98 0L199 40L102 85Z" fill="url(#top)" stroke="#7b9285" stroke-width="2"/>
+  <path d="M0 43L102 85L102 111L0 69Z" fill="url(#side)" stroke="#51695c" stroke-width="2"/>
+  <path d="M102 85L199 40L199 66L102 111Z" fill="#17251e" stroke="#51695c" stroke-width="2"/>
+  <path d="M23 43L98 12L173 41L101 73Z" fill="none" stroke="#879e90" stroke-opacity=".6"/>
+  <path d="M83 38L101 30L119 38L101 46Z" fill="#9edeb1" opacity=".85"/>
+  <path d="M16 65L31 71L31 79L16 73Z M50 79L65 85L65 93L50 87Z" fill="#779283"/>
+  <path d="M151 73L168 65L168 76L151 84Z" fill="#0c1813" stroke="#789080"/>
+ </g>
+</defs>
+<rect width="1200" height="760" fill="url(#bg)"/><rect width="1200" height="760" fill="url(#grid)"/>
+<text x="42" y="43" class="sub">VOVA ENGINEER / MODÜL KONSEPTİ</text>
+<text x="42" y="87" font-size="36" font-weight="600">Modüler mikro eklem</text>
+<text x="42" y="117" class="sub">Filmdeki mikro robotlardan esinlenen parçalı dış yapı</text>
+<path d="M42 140H1158" stroke="#52725e"/>
+<!-- joint body -->
+<path d="M72 389L269 316L378 360L183 440Z" fill="url(#metal)" stroke="#82998b" stroke-width="2"/>
+<path d="M72 389L183 440L183 476L72 426Z" fill="url(#side)"/>
+<path d="M183 440L378 360L378 391L183 476Z" fill="#425b4e"/>
+<path d="M382 338L529 259L645 301L501 389Z" fill="url(#metal)" stroke="#82998b" stroke-width="2"/>
+<path d="M501 389L645 301L645 334L501 422Z" fill="#425b4e"/>
+<ellipse cx="378" cy="373" rx="87" ry="68" fill="#172920" stroke="#718d7b" stroke-width="3"/>
+<ellipse cx="378" cy="365" rx="70" ry="54" fill="url(#metal)" stroke="#b1c5b8" stroke-width="2"/>
+<ellipse cx="378" cy="365" rx="39" ry="30" fill="#304a3c" stroke="#b1c5b8" stroke-width="3"/>
+<ellipse cx="378" cy="365" rx="15" ry="12" fill="#9eb3a5"/>
+<!-- exploded shell tiles -->
+<g transform="translate(109 202) scale(.8)"><use href="#tile"/></g>
+<g transform="translate(244 163) scale(.8)"><use href="#tile"/></g>
+<g transform="translate(379 151) scale(.8)"><use href="#tile"/></g>
+<g transform="translate(511 168) scale(.8)"><use href="#tile"/></g>
+<g class="line dash"><path d="M180 290L182 357M320 251L323 321M456 240L447 313M586 256L563 283"/></g>
+<path class="line" d="M322 430Q381 465 435 421" marker-end="url(#arr)"/>
+<!-- separate modules -->
+<path d="M719 159V542" stroke="#52725e"/>
+<text x="753" y="188" class="label">Tek kılıf modülü</text>
+<g transform="translate(760 219) scale(1.12)"><use href="#tile"/></g>
+<g transform="translate(938 304) scale(1.02)"><use href="#tile"/></g>
+<path class="line dash" d="M961 294L997 320"/>
+<text x="754" y="470" class="sub">Komşu kapaklar arasında</text>
+<text x="754" y="494" class="sub">sökülebilir kenar bağlantısı</text>
+<path class="line" d="M939 361L909 414L909 442"/>
+<!-- annotation -->
+<path class="line" d="M137 207L88 165H47"/>
+<text x="46" y="159" class="label">Siyah kılıf</text>
+<path class="line" d="M378 366L347 501H230"/>
+<text x="67" y="509" class="label">Döner eklem</text>
+<path class="line" d="M572 333L627 393L680 393"/>
+<text x="548" y="418" class="sub">İç taşıyıcı</text>
+<path d="M42 558H1158" stroke="#52725e"/>
+<text x="42" y="595" class="label">Çalışma fikri</text>
+<text x="42" y="626" class="sub">İçte motorlu eklem, dışta değiştirilebilir kapaklar. Kapaklar hareket aralığında boşluk bırakır.</text>
+<text x="42" y="655" class="sub">Parçalar görsel konsepttir. Bağlantı dayanımı ve hareket boyunca çakışma henüz test edilmedi.</text>
+<text x="42" y="717" class="sub">Ölçeksiz tasarım şeması / V9 konsepti</text>
+</svg>
