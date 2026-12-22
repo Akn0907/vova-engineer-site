@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOVA · Kol V7 hareket modeli</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10231e;color:#e5efe9;font:15px system-ui,sans-serif}
+header{padding:22px 26px;border-bottom:1px solid #335147}h1{font-size:26px;margin:4px 0}small,.muted{color:#a1baaf}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:75vh}
+section{min-width:0}.stage{position:sticky;top:0;align-self:start;padding:16px}canvas{width:100%;height:min(65vh,620px);display:block;background:#17372d;border:1px solid #345346;border-radius:14px;touch-action:none;cursor:grab}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{border:1px solid #426b57;border-radius:9px;background:#234538;color:#edf7f0;padding:10px 14px;cursor:pointer}button.primary{background:#8cdbac;color:#10231e;font-weight:650}
+aside{border-left:1px solid #335147;padding:16px;max-height:90vh;overflow:auto}h2{font-size:17px;margin:12px 0}details{border-bottom:1px solid #335147;padding:10px 0}summary{cursor:pointer;font-weight:650}.row{margin:12px 0}.label{display:flex;justify-content:space-between;gap:8px;font-size:13px}input[type=range]{width:100%;accent-color:#8cdbac}.status{padding:10px 12px;background:#203d32;border-radius:9px;min-height:42px}.legend{font-size:13px;line-height:1.6}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}footer{padding:15px 25px;border-top:1px solid #335147;color:#a1baaf;font-size:13px}
+@media(max-width:760px){main{display:block}.stage{position:static}aside{max-height:none;border-left:0;border-top:1px solid #335147}canvas{height:48vh}}
+</style>
+<header><small>VOVA ENGINEER · ARAŞTIRMA</small><h1>Kol V7 · Eklem hareketleri</h1><div class="muted">Etkileşimli kinematik konsept</div></header>
+<main><section class="stage"><canvas id="view"></canvas>
+<div class="tools"><button class="primary" id="play">Sırayla oynat</button><button id="reset">Sıfırla</button><button id="hand">El yakın görünüm</button><button id="full">Tüm kol</button></div>
+<div class="status" id="status">Hazır · Sağdaki kaydırıcılarla eklemleri ayrı ayrı hareket ettir.</div>
+<p class="legend"><span class="dot" style="background:#dfa960"></span>Etkin eklem · <span class="dot" style="background:#8cdbac"></span>Eklem merkezi · <span class="dot" style="background:#8caeac"></span>Gövde<br>Görüşü döndürmek için görüntüyü sürükle.</p>
+</section><aside><h2>Eklem kontrolü</h2><div class="muted">Açılar örnek hareket sınırlarıdır.</div><div id="controls"></div></aside></main>
+<footer>Bu model hareket ilişkilerini gösterir. V6 SolidWorks dosyasını değiştirmez. Çakışma, tahrik, yük ve insan üzerinde kullanım doğrulanmadı.</footer>
+<script>
+const groups=[
+ ['Omuz', [['Omuz dönme',0,90]]],
+ ['Dirsek',[['Dirsek bükülme',0,130]]],
+ ['Ön kol',[['İçe ve dışa dönüş',-80,80]]],
+ ['Bilek',[['Bilek bükülme',-50,50]]],
+ ...['Başparmak','İşaret','Orta','Yüzük','Serçe'].map((n,i)=>[n,
+   [[n+' · '+(i===0?'taban':'MCP'),0,75],[n+' · '+(i===0?'orta':'PIP'),0,95],[n+' · '+(i===0?'uç':'DIP'),0,65]]])
+];
+const joints=groups.flatMap(g=>g[1].map(j=>({name:j[0],min:j[1],max:j[2],v:0})));
+const controls=document.querySelector('#controls'), status=document.querySelector('#status');
+let active=-1,playing=false,focusHand=false;
+let index=0;
+groups.forEach(([name,items],gi)=>{
+ const d=document.createElement('details');d.open=gi===0;
+ const s=document.createElement('summary');s.textContent=name;d.append(s);
+ items.forEach(()=>{let i=index++,j=joints[i],r=document.createElement('div');r.className='row';
+ r.innerHTML='<div class="label"><span>'+j.name+'</span><output id="o'+i+'">0°</output></div><input aria-label="'+j.name+'" id="i'+i+'" type="range" min="'+j.min+'" max="'+j.max+'" value="0">';
+ r.querySelector('input').oninput=e=>{stop();set(i,+e.target.value);active=i;status.textContent=j.name+' · '+j.v+'°'};d.append(r)});
+ controls.append(d);
+});
+function set(i,v){joints[i].v=v;document.querySelector('#i'+i).value=v;document.querySelector('#o'+i).textContent=Math.round(v)+'°'}
+function stop(){playing=false;document.querySelector('#play').textContent='Sırayla oynat';}
+document.querySelector('#reset').onclick=()=>{stop();joints.forEach((j,i)=>set(i,0));active=-1;focusHand=false;status.textContent='Başlangıç konumu'};
+let start=0,initial=0,seq=0,phase=0;
+document.querySelector('#play').onclick=()=>{if(playing){stop();return}joints.forEach((j,i)=>set(i,0));focusHand=false;playing=true;seq=0;phase=0;start=performance.now();document.querySelector('#play').textContent='Durdur';};
+document.querySelector('#hand').onclick=()=>{focusHand=true;yaw=-.55;pitch=.55};
+document.querySelector('#full').onclick=()=>{focusHand=false;yaw=-.55;pitch=.55};
+const V=(x,y,z)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k);
+const I=[[1,0,0],[0,1,0],[0,0,1]];
+function mv(m,v){return m.map(r=>r.reduce((s,x,i)=>s+x*v[i],0))}
+function mm(a,b){return a.map(r=>b[0].map((_,i)=>r.reduce((s,x,k)=>s+x*b[k][i],0)))}
+function rot(axis,deg){let a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ return axis==='x'?[[1,0,0],[0,c,-s],[0,s,c]]:axis==='y'?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]]}
+function frame(p=V(0,0,0),m=I){return {p,m}}
+function point(f,p){return add(f.p,mv(f.m,p))}
+function child(f,p,axis,angle){return frame(point(f,p),mm(f.m,rot(axis,angle)))}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let yaw=-.55,pitch=.55,drag=null,shapes=[],scale=1,center=[0,0,0],W=0,H=0;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.009;pitch=Math.max(-1.35,Math.min(1.35,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY]};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+function view(p){let q=mv(rot('z',yaw*180/Math.PI),p);return mv(rot('x',pitch*180/Math.PI),q)}
+function project(p){let q=view(p);return [q[0],-q[1],q[2]]}
+function poly(points,color){shapes.push({points,color})}
+function tube(f,len,r,color){let n=12;
+ for(let i=0;i<n;i++){let a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
+ poly([[0,r*Math.cos(a),r*Math.sin(a)],[len,r*Math.cos(a),r*Math.sin(a)],[len,r*Math.cos(b),r*Math.sin(b)],[0,r*Math.cos(b),r*Math.sin(b)]].map(p=>point(f,p)),color)}
+}
+function joint(f,i,r,axis='z'){let n=16;
+ for(let k=0;k<n;k++){let a=k*2*Math.PI/n,b=(k+1)*2*Math.PI/n;
+ let ps=[[r*Math.cos(a),r*Math.sin(a),-r*.55],[r*Math.cos(b),r*Math.sin(b),-r*.55],
+ [r*Math.cos(b),r*Math.sin(b),r*.55],[r*Math.cos(a),r*Math.sin(a),r*.55]];
+ if(axis==='y')ps=ps.map(([x,y,z])=>[x,z,-y]);
+ poly(ps.map(p=>point(f,p)),i===active?'#dfa960':'#8cdbac')}
+}
+function geometry(){
+ shapes=[];
+ let f=child(frame(),V(0,0,0),'z',joints[0].v);
+ joint(f,0,24);tube(f,300,24,'#8caeac');
+ f=child(f,V(300,0,0),'z',joints[1].v);joint(f,1,22);tube(f,250,20,'#8caeac');
+ f=child(f,V(70,0,0),'x',joints[2].v);joint(f,2,17);
+ f=child(f,V(180,0,0),'z',joints[3].v);joint(f,3,15);tube(f,75,22,'#8caeac');
+ const lens=[[32,25,20],[43,26,19],[47,29,20],[43,26,19],[35,21,16]];
+ const sides=[-24,-15,-5,6,16];let k=4;
+ for(let d=0;d<5;d++){
+   let p=d===0?V(40,sides[d],0):V(75,sides[d],0);
+   let finger=child(f,p,'z',d===0?-48:0);
+   for(let j=0;j<3;j++){
+     finger=child(finger,V(0,0,0),'y',joints[k].v);
+     joint(finger,k,5-j*.7,'y');tube(finger,lens[d][j],5-j*.7,'#a6c8be');
+     finger=child(finger,V(lens[d][j],0,0),'z',0);k++;
+   }
+ }
+}
+function draw(){
+ const rect=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;
+ W=rect.width;H=rect.height;
+ if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ geometry();
+ let visible=focusHand?shapes.slice():shapes;
+ // Close view follows the wrist and hand using the final portion of the geometry.
+ if(focusHand) visible=visible.slice(-((5*3)*(16+12)));
+ const pp=visible.flatMap(s=>s.points.map(project));if(!pp.length)return;
+ let xs=pp.map(p=>p[0]),ys=pp.map(p=>p[1]),loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys);
+ scale=Math.min((W-55)/Math.max(hiX-loX,1),(H-55)/Math.max(hiY-loY,1));
+ let ox=(W-(hiX-loX)*scale)/2-loX*scale,oy=(H-(hiY-loY)*scale)/2-loY*scale;
+ let sorted=visible.map(s=>({...s,pp:s.points.map(project)})).sort((a,b)=>a.pp.reduce((n,p)=>n+p[2],0)/a.pp.length-b.pp.reduce((n,p)=>n+p[2],0)/b.pp.length);
+ for(const s of sorted){ctx.beginPath();s.pp.forEach((p,i)=>{let x=ox+p[0]*scale,y=oy+p[1]*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle='#284c40';ctx.lineWidth=.55;ctx.stroke()}
+}
+function tick(now){
+ if(playing){
+  let t=(now-start)/850,j=joints[seq],target=j.max>0?j.max:j.min;
+  active=seq;if(seq>=4)focusHand=true;set(seq,Math.round(target*Math.min(1,t)));
+  status.textContent='Hareket '+(seq+1)+' / '+joints.length+' · '+j.name;
+  if(t>=1){seq++;start=now;if(seq>=joints.length){stop();status.textContent='Sıra tamamlandı · Tüm eklemler son konumda.'}}
+ }
+ draw();requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script></html>
